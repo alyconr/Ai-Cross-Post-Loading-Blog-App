@@ -17,12 +17,16 @@
     - [ Key Features](#key-features)
   - [🚀 Live Demo](#live-demo)
  - [💻 Getting Started](#getting-started)
+   - [Architecture](#architecture)
+   - [Prerequisites](#prerequisites)
    - [Setup](#setup)
-   -  [Prerequisites](#prerequisites)
-   - [Install](#install)
+   - [Configuration](#configuration)
+   - [Install dependencies](#install-dependencies)
+   - [Database](#database)
    - [Usage](#usage)
    - [Run tests](#run-tests)
    - [Deployment](#deployment)
+   - [Troubleshooting](#troubleshooting)
 - [👥 Authors](#authors)
 - [🕹️ Future Features](#future-features)
 - [🤝 Contributing](#contributing)
@@ -48,7 +52,8 @@ MERN STACK
 <li> React </li>
 <li> NODE.JS </li>
 <li> EXPRESS </li>
-<li> MySql </li>
+<li> MySQL </li>
+<li> OpenAI, LangChain and Qdrant (RAG) </li>
 <li> Docker </li>
 <li> Docker Compose</li>
 
@@ -115,143 +120,152 @@ MERN STACK
 
 ## 💻 Getting Started <a name="getting-started"></a>
 
+### Architecture
 
-To get a local copy up and running follow these steps:
+```
+React (Vite) frontend ──► Express API (/api/v1/*) ──► MySQL
+                                   │
+                                   ├─► Hashnode / Dev.to / Medium / LinkedIn proxies
+                                   ├─► OpenAI (LangChain) + Qdrant (RAG) + Google Custom Search
+                                   └─► AWS S3 (image uploads)
+```
 
-### Prerequisites 
+| Folder | Purpose |
+| --- | --- |
+| `Backend/` | Express API, controllers, routes, MySQL access, Swagger spec (`swagger.yaml`) |
+| `Frontend/` | React + Vite single-page app (MDX editor, AI copilot, publishing modals) |
+| `Scripts/` | Database creation scripts |
+| `nginx/` | Reverse proxy config and certificate generation (production) |
 
-To run this project you need the following tools:
+### Prerequisites
 
-- [VS Code]
-- [Git and GitHub]
-- [BashScript ]
-- [ Docker ](https://www.docker.com/)
-- [ Docker Compose ](https://www.docker.com/)    
-- [ Swagger ](https://swagger.io/specification/)
-- [ Make ](https://www.gnu.org/software/make/manual/make.html)
-- [ OpenAi Platform Api Keys](https://platform.openai.com/)
-- [Medium Api](https://github.com/Medium/medium-api-docs)
-- [ HashNode Api](https://apidocs.hashnode.com/)
-- [ DevTo Api](https://developers.forem.com/api)
-- [ OpenSSL ](https://www.openssl.org/)
+- [Node.js](https://nodejs.org/) and npm
+- [MySQL](https://www.mysql.com/) (local or hosted)
+- [Docker](https://www.docker.com/) and Docker Compose (for container deployment)
+- [Make](https://www.gnu.org/software/make/manual/make.html)
+- [OpenSSL](https://www.openssl.org/) (production certificates)
+- API credentials, depending on the features you use:
+  - [OpenAI](https://platform.openai.com/) (AI copilot and blog generation, read from `OPENAI_API_KEY`)
+  - [Qdrant](https://qdrant.tech/) (vector store for RAG)
+  - [Google Programmable Search](https://developers.google.com/custom-search) (reference lookups)
+  - [Hashnode](https://apidocs.hashnode.com/), [Dev.to](https://developers.forem.com/api), [Medium](https://github.com/Medium/medium-api-docs) tokens, entered by users in the publishing dialogs
+  - LinkedIn app (`LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `LINKEDIN_REDIRECT_URI`) for LinkedIn sharing
+  - AWS S3 bucket for image uploads
+
+Install Make if needed: `apt-get install make` (Linux), `choco install make` (Windows), `brew install make` (macOS).
+
 ### Setup
 
-Clone this respository  to your desired folder:
-
 ```sh
-cd Ai-Cross-Post-Loading-Blog-App
 git clone https://github.com/alyconr/Ai-Cross-Post-Loading-Blog-App.git
+cd Ai-Cross-Post-Loading-Blog-App
 ```
-### Install
 
-Install This project using MAKE:
+### Configuration
 
-For Linux:
+Copy the example environment file and fill in your values:
+
 ```sh
-apt-get install make
+cp .env.example .env
 ```
 
-For Windows:
-```sh
-choco install make
-```
+| Variable | Description |
+| --- | --- |
+| `MYSQL_URI` | MySQL connection string |
+| `CA_PATH` | Path to the database SSL CA certificate (only if your DB requires it) |
+| `JWT_SECRET` | Secret used to sign auth tokens |
+| `NODE_ENV` | `development` or `production` |
+| `EMAIL`, `PASSWORD` | Gmail address and **app password** (not your account password) used for password recovery emails |
+| `VITE_URI_HOST` | Frontend origin allowed by CORS (e.g. `http://localhost:5173`) |
+| `VITE_PROD_URI`, `VITE_PROD_HTTP`, `VITE_PROD_HTTPS` | Production origins |
+| `VITE_API_URI`, `VITE_API_UPLOAD` | API base URLs used by the frontend |
+| `BACKEND_API` | Backend URL used by nginx |
+| `FORCE_HTTPS`, `NGINX_PORT`, `NGINX_HTTPS_PORT` | nginx settings |
+| `QDRANT_URL`, `QDRANT_API_KEY` | Qdrant vector database |
+| `OPENAI_API_KEY` | OpenAI key (read by the OpenAI/LangChain clients) |
+| `GOOGLE_API_KEY`, `GOOGLE_SEARCH_ENGINE_ID` | Google Programmable Search |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_BUCKET_NAME` | S3 image storage |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `LINKEDIN_REDIRECT_URI` | LinkedIn OAuth |
 
-For MacOS:
-```sh
-brew install make
-```
+> Never commit your `.env` file or real credentials.
 
 ### Install dependencies
 
-Backend:
 ```sh
-    make install-backend
+make install-backend
+make install-frontend
 ```
-
-Frontend:
-```sh
-    make install-frontend
-```
-Database:
-
-```sh
-    make install-database
-```
-
-### Usage 
-
-To run the project, execute the following command using MAKE:
-
- Execute the Backend
-
-```sh
-    make dev-backend
-```
- Execute the Frontend
-
-```sh
-    make dev-frontend
-```
-
-### Run Test
-
-I configure some unit tests for the write component, To run this test, run the following command or endpoint:
-
-```sh
-  make test-frontend
-```
-
-
-### Deployment
-
-Deploy using Docker Compose:
-
-Development: For the development environment, Only Frontend and Backend were deployed. Database is used localy.
-
-```sh
-  make docker-dev-up
-```
-To stop the containers, run the following command:
-
-```sh
-  make docker-dev-down
-```
-
-
-Production:
-
-```sh
-  make docker-prod-up
-```
-
-To access the frontend, open your browser and navigate to https://localhost
-
-To stop the containers, run the following command:
-
-```sh
-  make docker-prod-down
-```
-
-Nginx Certificates:
-
-```sh
-  make generate-certificates
-```
-
-<p align="right"><a href="#readme-top">Back to top</a></p>
 
 ### Database
 
-The project uses MySql as a database, you can find the database configuration in the .env file.
+The project uses MySQL. Create the schema with:
 
-- Entity Relationship Diagram:
+```sh
+make create-database
+```
+
+This runs `Scripts/setup_database.sh`. The schema is also available in `Backend/db/`.
 
 <div align="center">
-
-<img src="Entity RelationShip Diagram.png" alt="logo" width="400" height="auto"   />
-
+<img src="Entity RelationShip Diagram.png" alt="Entity relationship diagram" width="400" height="auto" />
 </div>
 
+### Usage
+
+Run the backend (http://localhost:9000) and frontend (http://localhost:5173) in separate terminals:
+
+```sh
+make dev-backend
+make dev-frontend
+```
+
+Interactive API docs (Swagger) are served at http://localhost:9000/api-docs.
+
+Main API groups under `/api/v1`: `auth`, `posts`, `draftposts`, `user`, `claps`, `comments`, `followers`, `followings`, `bookmarks`, `devto-proxy`, `medium-proxy`, `hashnode-proxy`, `linkedin-proxy`, `generateBlogPost`, `aiCopilotComponent`.
+
+### Run tests
+
+Unit tests cover the Write component:
+
+```sh
+make test-frontend
+```
+
+### Linting
+
+```sh
+cd Frontend && npm run lint
+```
+
+### Deployment
+
+Docker Compose is used for both environments.
+
+**Development** (frontend and backend containers only; the database runs locally):
+
+```sh
+make docker-dev-up
+make docker-dev-down
+```
+
+**Production** (adds the nginx reverse proxy). Generate certificates first:
+
+```sh
+make generate-certificates
+make docker-prod-up
+make docker-prod-down
+```
+
+Then open https://localhost.
+
+### Troubleshooting
+
+- **CORS errors:** make sure `VITE_URI_HOST` matches the origin you open in the browser.
+- **Database connection fails:** verify `MYSQL_URI`, and set `CA_PATH` only if your host requires SSL.
+- **AI features fail:** check `OPENAI_API_KEY`, `QDRANT_URL` and `QDRANT_API_KEY`.
+- **Password recovery emails not sent:** use a Gmail app password in `PASSWORD`.
+
+<p align="right"><a href="#readme-top">Back to top</a></p>
 
 ## 👥 Authors <a name="authors"></a>
 
@@ -290,14 +304,12 @@ Jeysson Contreras
 
 Contributions, issues, and  feature requests are welcome! [Contributing](./CONTRIBUTING.md)
 
-Feel free tp check the [issues page](https://github.com/alyconr/Ai-Cross-Post-Loading-Blog-App.git/issues)
+Feel free to check the [issues page](https://github.com/alyconr/Ai-Cross-Post-Loading-Blog-App.git/issues)
 
 
 ## ⭐ Show your Support
 
-Wrrite a message to encourage readers to support your project
-
-If you like this project please give one start
+If you like this project, please give it a star!
 
 ## 👏 Acknowledgements <a name="acknowledgements"></a>
 

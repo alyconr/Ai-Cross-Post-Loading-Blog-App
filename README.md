@@ -15,7 +15,6 @@
   - [⚒️ Build With](#built-with)
     - [ Tech Stack](#tech-stack)
     - [ Key Features](#key-features)
-  - [🚀 Live Demo](#live-demo)
  - [💻 Getting Started](#getting-started)
    - [Architecture](#architecture)
    - [Prerequisites](#prerequisites)
@@ -25,26 +24,23 @@
    - [Database](#database)
    - [Usage](#usage)
    - [Run tests](#run-tests)
+   - [Linting](#linting)
    - [Deployment](#deployment)
    - [Troubleshooting](#troubleshooting)
 - [👥 Authors](#authors)
 - [🕹️ Future Features](#future-features)
 - [🤝 Contributing](#contributing)
 - [⭐ Show your Support](#support)
-- [👏 Acknowledgements ](#ackknowledgements)
-- [❓ FAQ ](#faq)
+- [👏 Acknowledgements ](#acknowledgements)
 - [📃 License](#license)
 
 # 📖 [AI CROSS POST BLOG APP WITH COPILOT FEATURE] <a name="about-project"></a>
 
-**[AI Cross Post Blog APP With  Copilot Feature]** Welcome to AI Cross Post Blog - where we're taking the headache out of multi-platform blogging! Ever wished you could write once and publish everywhere? That's exactly what we've built. Our app combines the power of AI with smart publishing tools to help content creators focus on what they do best: writing great content.
-No more jumping between Hashnode, Dev.to, and Medium tabs, or wrestling with different formatting requirements. Just write your article in our editor, hit publish, and we'll take care of the rest. It's that simple! Our AI doesn't just blindly copy-paste your content - it's smart enough to understand what works best on each platform, tweaking your posts to shine wherever they land.
-Think of us as your tech-savvy publishing assistant who knows exactly how to make your content look its best, whether it's adapting your tags for Dev.to's community or optimizing your formatting for Medium's readers. We handle all the technical stuff behind the scenes, so you can spend more time creating and less time formatting.
+AI Cross Post Blog is a blogging application with publishing integrations and AI-assisted writing. It combines a React editor, an Express API, and a MySQL database.
 ## ⚒️ Build With <a name="built-with"></a>
 
 <p>
-This Projects was built using:
-MERN STACK
+The project uses the following technologies:
 </p>
 
 ### Tech Stack <a name="tech-stack"></a>
@@ -62,30 +58,22 @@ MERN STACK
 ### Key Features <a name="key-features"></a>
 
 
-- [ ] **[Cross-Platform Publishing]**
-      Writers can compose their content once and publish or draft simultaneously across multiple platforms, streamlining their content distribution workflow. The platform supports direct integration with:
+- **Cross-platform publishing**
+      Write content and use integrations for:
 
     - Hashnode
     - Dev.to
     - Medium
     
-- [ ] **[AI-Powered Writing Assistant]**
-      Our platform features a sophisticated rich text editor enhanced with an AI copilot, providing real-time writing assistance and suggestions. This intelligent writing companion helps users craft better content by offering contextual recommendations and improvements.
+- **AI-powered writing assistant**
+      Request writing suggestions from the editor's AI copilot.
 
-- [ ] **[Automated Blog Generation]**
-      The platform includes an advanced AI feature that leverages GPT-4 to generate comprehensive blog posts. Users can provide:
+- **Automated blog generation**
+      Generate a post from a keyword and up to 10 search results using Google Search, Qdrant and OpenAI.
 
-- Maximum up to 10 reference URLs
-- A topic description
-- The system automatically generates a well-structured    blog post complete with:
-- Table of contents
-- Relevant code examples
-- Technical explanations
-- Answering user questions
-
-- [ ] **[Authentication and Authorization]**
+- **Authentication and authorization**
       
-     The platform employs a secure authentication and authorization system that ensures:
+     The application includes:
 
     - User registration
     - User login
@@ -94,7 +82,7 @@ MERN STACK
     - User authorization
     - Recover password
 
-- [ ] **[Community Engagement]**
+- **Community engagement**
       The platform fosters a vibrant community through various social features:
 
     - User profiles
@@ -105,14 +93,14 @@ MERN STACK
     - Post sharing system
     - Social media share blog links
 
-- [ ] **[Swagger Documentation]**
+- **Swagger documentation**
       
      The platform includes a Swagger documentation for easy API exploration and integration.
 
     ```sh
       http://localhost:9000/api-docs
     ```
-- [ ] **[OpenAI Integration]**
+- **OpenAI integration**
 
      The platform integrates with OpenAI's GPT-4 API to provide real-time writing assistance and suggestions.
 
@@ -145,7 +133,7 @@ React (Vite) frontend ──► Express API (/api/v1/*) ──► MySQL
 - [Make](https://www.gnu.org/software/make/manual/make.html)
 - [OpenSSL](https://www.openssl.org/) (production certificates)
 - API credentials, depending on the features you use:
-  - [OpenAI](https://platform.openai.com/) (AI copilot and blog generation, read from `OPENAI_API_KEY`)
+  - [OpenAI](https://platform.openai.com/) (key supplied through the AI dialogs)
   - [Qdrant](https://qdrant.tech/) (vector store for RAG)
   - [Google Programmable Search](https://developers.google.com/custom-search) (reference lookups)
   - [Hashnode](https://apidocs.hashnode.com/), [Dev.to](https://developers.forem.com/api), [Medium](https://github.com/Medium/medium-api-docs) tokens, entered by users in the publishing dialogs
@@ -169,25 +157,33 @@ Copy the example environment file and fill in your values:
 cp .env.example .env
 ```
 
+For local development, also copy the file to `Backend/.env` after editing it:
+
+```sh
+cp .env Backend/.env
+```
+
+The backend starts from `Backend/` and loads its `.env` from there. Vite reads its configuration from `Frontend/.env.local`; update that file with the browser-accessible API URLs if needed. The root `.env` is used by Docker Compose. Replace the example MySQL connection string with your own, URL-encoding special characters in credentials.
+
 | Variable | Description |
 | --- | --- |
 | `MYSQL_URI` | MySQL connection string |
-| `CA_PATH` | Path to the database SSL CA certificate (only if your DB requires it) |
 | `JWT_SECRET` | Secret used to sign auth tokens |
 | `NODE_ENV` | `development` or `production` |
 | `EMAIL`, `PASSWORD` | Gmail address and **app password** (not your account password) used for password recovery emails |
-| `VITE_URI_HOST` | Frontend origin allowed by CORS (e.g. `http://localhost:5173`) |
+| `VITE_URI_HOST` | Development frontend origin (e.g. `http://localhost:5173`) |
 | `VITE_PROD_URI`, `VITE_PROD_HTTP`, `VITE_PROD_HTTPS` | Production origins |
 | `VITE_API_URI`, `VITE_API_UPLOAD` | API base URLs used by the frontend |
-| `BACKEND_API` | Backend URL used by nginx |
-| `FORCE_HTTPS`, `NGINX_PORT`, `NGINX_HTTPS_PORT` | nginx settings |
+| `NGINX_PORT`, `NGINX_HTTPS_PORT` | Production nginx ports |
+| `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE` | Production Compose MySQL credentials and database name; add these to `.env` |
 | `QDRANT_URL`, `QDRANT_API_KEY` | Qdrant vector database |
-| `OPENAI_API_KEY` | OpenAI key (read by the OpenAI/LangChain clients) |
 | `GOOGLE_API_KEY`, `GOOGLE_SEARCH_ENGINE_ID` | Google Programmable Search |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_BUCKET_NAME` | S3 image storage |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `LINKEDIN_REDIRECT_URI` | LinkedIn OAuth |
 
 > Never commit your `.env` file or real credentials.
+
+The AI endpoints receive the OpenAI key in the request body and currently log it on the backend. The UI can also save it to the user record. Review these behaviors before using real credentials. The backend currently allows origins outside its CORS list as well.
 
 ### Install dependencies
 
@@ -204,7 +200,7 @@ The project uses MySQL. Create the schema with:
 make create-database
 ```
 
-This runs `Scripts/setup_database.sh`. The schema is also available in `Backend/db/`.
+This runs `Scripts/setup_database.sh`, which prompts for the local MySQL `root` password and creates `ai_blog_posts`. Its table creation statements are not idempotent, so use a fresh database. Configure `MYSQL_URI` to point to it; the script does not read that variable. Other schema files are available in `Backend/db/`.
 
 <div align="center">
 <img src="Entity RelationShip Diagram.png" alt="Entity relationship diagram" width="400" height="auto" />
@@ -219,17 +215,13 @@ make dev-backend
 make dev-frontend
 ```
 
-Interactive API docs (Swagger) are served at http://localhost:9000/api-docs.
+The backend imports `swagger-ui-express` and `yamljs`, but they are absent from its package manifest; a clean backend install currently cannot start until those dependencies are supplied. Once the API starts, its Swagger UI is at http://localhost:9000/api-docs.
 
 Main API groups under `/api/v1`: `auth`, `posts`, `draftposts`, `user`, `claps`, `comments`, `followers`, `followings`, `bookmarks`, `devto-proxy`, `medium-proxy`, `hashnode-proxy`, `linkedin-proxy`, `generateBlogPost`, `aiCopilotComponent`.
 
 ### Run tests
 
-Unit tests cover the Write component:
-
-```sh
-make test-frontend
-```
+The repository includes a Write component test and Jest configuration. `make test-frontend` currently runs `npm test`, but `Frontend/package.json` defines neither a test script nor the required Jest/testing-library dependencies, so the target cannot run on a clean install.
 
 ### Linting
 
@@ -241,14 +233,16 @@ cd Frontend && npm run lint
 
 Docker Compose is used for both environments.
 
-**Development** (frontend and backend containers only; the database runs locally):
+**Development:** Compose defines frontend and backend containers, but no database. A database on the host needs an address reachable from the backend container; `localhost` inside a container refers to that container. The frontend Dockerfile currently runs a build and exits rather than starting the Vite server, and the backend has the missing dependencies noted above. The existing commands are:
 
 ```sh
 make docker-dev-up
 make docker-dev-down
 ```
 
-**Production** (adds the nginx reverse proxy). Generate certificates first:
+**Production:** Compose defines nginx, the backend and MySQL. Set `MYSQL_ROOT_PASSWORD` and `MYSQL_DATABASE` in the root `.env`; the initialization script creates `ai_blog_posts`, so use that as the database name. MySQL initialization scripts run only when the data volume is first created. The same backend dependency limitation applies.
+
+The certificate generation script replaces `nginx/certificates/`; back up any certificates there before running it:
 
 ```sh
 make generate-certificates
@@ -256,13 +250,12 @@ make docker-prod-up
 make docker-prod-down
 ```
 
-Then open https://localhost.
+The nginx image builds the frontend using the files in `Frontend/`, including its Vite environment configuration. Set `VITE_API_URI` and `VITE_API_UPLOAD` there to URLs reachable from the browser before building; the root Compose `.env` is not passed as a frontend build argument in production. If the services start successfully, open https://localhost. The generated certificate is self-signed.
 
 ### Troubleshooting
 
-- **CORS errors:** make sure `VITE_URI_HOST` matches the origin you open in the browser.
-- **Database connection fails:** verify `MYSQL_URI`, and set `CA_PATH` only if your host requires SSL.
-- **AI features fail:** check `OPENAI_API_KEY`, `QDRANT_URL` and `QDRANT_API_KEY`.
+- **Database connection fails:** verify `MYSQL_URI` and whether the host is reachable from the backend process. `CA_PATH` appears in the example, but the current connection code does not use it to configure TLS.
+- **AI features fail:** check the key entered in the AI dialog, `QDRANT_URL`, `QDRANT_API_KEY` and the Google Search settings.
 - **Password recovery emails not sent:** use a Gmail app password in `PASSWORD`.
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
@@ -304,7 +297,7 @@ Jeysson Contreras
 
 Contributions, issues, and  feature requests are welcome! [Contributing](./CONTRIBUTING.md)
 
-Feel free to check the [issues page](https://github.com/alyconr/Ai-Cross-Post-Loading-Blog-App.git/issues)
+Feel free to check the [issues page](https://github.com/alyconr/Ai-Cross-Post-Loading-Blog-App/issues)
 
 
 ## ⭐ Show your Support
